@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-slate-50">
+    <div class="bg-white p-10 rounded-3xl shadow-xl w-full max-w-md">
+        <h2 class="text-3xl font-black text-indigo-900 mb-6 text-center">Admin Login</h2>
+        
+        <form action="/admin/login" method="POST" class="space-y-4">
+            <input type="text" name="username" placeholder="Username" required 
+                class="w-full p-4 bg-slate-100 border-none rounded-2xl focus:ring-2 focus:ring-indigo-500">
+            
+            <div class="relative">
+                <input type="password" id="password" name="password" placeholder="Password" required 
+                    class="w-full p-4 bg-slate-100 border-none rounded-2xl focus:ring-2 focus:ring-indigo-500">
+                
+                <button type="button" onclick="togglePassword()" class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-500 hover:text-indigo-600">
+                    <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.644C3.483 8.653 7.379 6 12 6s8.517 2.653 9.964 5.678c.045.1.045.218 0 .322C20.517 15.347 16.621 18 12 18s-8.517-2.653-9.964-5.678Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                    </svg>
+                </button>
+            </div>
+
+            <button type="submit" class="w-full bg-indigo-600 text-white py-4 rounded-2xl font-bold hover:bg-indigo-700">
+                Login to admin Dashboard
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function togglePassword() {
+        const passwordInput = document.getElementById('password');
+        const eyeIcon = document.getElementById('eyeIcon');
+        
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            // Change icon to "eye-slash" or change color
+            eyeIcon.classList.add('text-indigo-600');
+        } else {
+            passwordInput.type = 'password';
+            eyeIcon.classList.remove('text-indigo-600');
+        }
+    }
+</script>
+{% endblock %}

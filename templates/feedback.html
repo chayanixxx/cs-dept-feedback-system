@@ -1,0 +1,431 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --glass: rgba(255, 255, 255, 0.03);
+        --glass-border: rgba(255, 255, 255, 0.1);
+        --accent-primary: #6366f1; 
+        --accent-secondary: #a855f7; 
+        --text-dim: #e8eef5;
+    }
+
+    body {
+        background: #e9eefa; 
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #0b0d10;
+    }
+
+    .feedback-viewport {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 40px 20px;
+    }
+
+    .step-indicator {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 40px;
+    }
+
+    .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #cbd5e1;
+        transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .dot.active {
+        background: var(--accent-primary);
+        box-shadow: 0 0 15px var(--accent-primary);
+        width: 30px;
+        border-radius: 10px;
+    }
+
+    /* ONLY SIZE CHANGED HERE */
+    .section-container {
+        width: 100%;
+        max-width: 1100px; /* BOX IS NOW BIGGER */
+        display: none; 
+        opacity: 0;
+    }
+
+    .section-container.active {
+        display: block !important; 
+        opacity: 1;
+        animation: slideUp 0.6s ease forwards;
+    }
+
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(30px); filter: blur(10px); }
+        to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+
+    .premium-card {
+        background: white;
+        border: 5px solid var(--glass-border);
+        border-radius: 40px;
+        padding: 60px; /* MORE INTERNAL SPACE */
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+    }
+
+    .header-badge {
+        background: rgba(99, 102, 241, 0.1);
+        color: var(--accent-primary);
+        padding: 8px 16px;
+        border-radius: 100px;
+        font-size: 0.9rem; /* SLIGHTLY BIGGER */
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+        display: inline-block;
+    }
+
+    /* TEXT SIZES BUMPED UP */
+    .orb-row p.font-bold {
+        font-size: 1.3rem; /* MAIN TEXT BIGGER */
+    }
+
+    .text-xs.text-slate-500 {
+        font-size: 1rem !important; /* SUB TEXT NOW VISIBLE */
+    }
+
+    .orb-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 25px 0; /* MORE ROW SPACE */
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .orb-group {
+        display: flex;
+        gap: 12px;
+    }
+
+    .orb-label {
+        cursor: pointer;
+        position: relative;
+    }
+
+    .orb-label input { display: none; }
+
+    .orb-ui {
+        width: 52px; /* BUTTONS BIGGER */
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        font-weight: 800;
+        font-size: 1.2rem;
+        color: #64748b;
+        transition: 0.3s;
+    }
+
+    .orb-label input:checked + .orb-ui {
+        background: var(--accent-primary);
+        color: white;
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+        transform: scale(1.1);
+    }
+
+    .premium-select, .premium-textarea {
+        width: 100%;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 22px;
+        font-size: 1.2rem; /* INPUT TEXT BIGGER */
+        color: #1e293b;
+        outline: none;
+        margin-top: 10px;
+        transition: 0.3s;
+    }
+
+    .nav-btn {
+        padding: 20px 45px;
+        border-radius: 20px;
+        font-weight: 800;
+        font-size: 1.2rem; /* BUTTON TEXT BIGGER */
+        transition: 0.3s;
+        cursor: pointer;
+        border: none;
+    }
+
+    .btn-next {
+        background: #0f172a;
+        color: white;
+    }
+
+    .btn-back {
+        background: transparent;
+        color: #64748b;
+        border: 1px solid #e2e8f0;
+    }
+
+    /* SPACE-Y-2 FIX */
+    .space-y-2 {
+        display: flex;
+        flex-direction: column;
+        gap: 15px; /* REPLACED MARGIN WITH GAP FOR BIG TEXT */
+        .scale-text {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+}
+    }
+</style>
+
+<div class="feedback-viewport">
+    
+    <div class="step-indicator">
+        <div class="dot active" id="dot1"></div>
+        <div class="dot" id="dot2"></div>
+        <div class="dot" id="dot3"></div>
+    </div>
+
+    <form action="{{ url_for('submit_feedback') }}" method="POST" id="mainForm">
+        <input type="hidden" name="semester" value="{{ sem }}">
+
+        <div class="section-container active" id="sec1">
+            <div class="premium-card">
+                <span class="header-badge">Step 01: Mentorship</span>
+                <h2 class="text-4xl font-extrabold mb-8">Faculty <span style="color:var(--accent-primary)">Expertise</span></h2>
+                
+                <div class="mb-10">
+                    <label class="font-bold text-sm">CHOOSE   PROFESSOR</label>
+                    <select name="professor" required class="premium-select">
+                        <option value="" disabled selected>Select from Department...</option>
+                        {% for prof in profs %}
+                           
+                            <option value="{{ prof.id }}">{{ prof.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="space-y-2">
+                    {% set faculty_qs = [
+    {'id': 'f1', 'title': 'Concept Mastery', 'sub': 'Did the professor explain complex topics clearly?'},
+    {'id': 'f2', 'title': 'Syllabus Pace', 'sub': 'Was the teaching speed comfortable?'},
+    {'id': 'f3', 'title': 'Practical Demos', 'sub': 'Use of board, PPTs, or Live Coding.'},
+    {'id': 'f4', 'title': 'Doubt Solving', 'sub': 'Was the professor helpful in clearing doubts?'},
+    {'id': 'f5', 'title': 'Class Interaction', 'sub': 'Did the professor encourage student participation?'},
+    {'id': 'f6', 'title': 'Preparation', 'sub': 'Was the professor well prepared for the class?'},
+    {'id': 'f7', 'title': 'Study Materials', 'sub': 'Were notes, slides, or materials provided helpful?'},
+    {'id': 'f8', 'title': 'Time Management', 'sub': 'Was the class time used effectively?'},
+    {'id': 'f9', 'title': 'Assessment Fairness', 'sub': 'Were assignments and exams fair and relevant?'},
+    {'id': 'f10', 'title': 'Overall Teaching', 'sub': 'Overall teaching effectiveness of the professor.'}
+] %}
+                    {% for q in faculty_qs %}
+                    <div class="orb-row">
+                        <div>
+                            <p class="font-bold">{{ q.title }}</p>
+                            <p class="text-xs text-slate-500">{{ q.sub }}</p>
+                        </div>
+                       <div class="orb-group">
+    {% for i in range(1, 6) %}
+    <label class="orb-label">
+        <input type="radio" name="{{ q.id }}" value="{{ i }}" required>
+        <span class="orb-ui">
+            {{ i }}<span class="star-sym">★</span>
+        </span>
+    </label>
+    {% endfor %}
+</div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mt-8">
+                    <textarea name="prof_feedback" class="premium-textarea" rows="3" placeholder="Any specific message for the Professor?"></textarea>
+                </div>
+
+                <div class="flex justify-end mt-10">
+                    <button type="button" onclick="changeStep(2)" class="nav-btn btn-next">Next Dimension →</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-container" id="sec2">
+            <div class="premium-card">
+                <span class="header-badge">Step 02: Knowledge</span>
+                <h2 class="text-4xl font-extrabold mb-8">Curriculum <span style="color:var(--accent-secondary)">Analysis</span></h2>
+
+                <div class="mb-10">
+                    <label class="font-bold text-sm">SELECT PAPER / SUBJECT</label>
+                    <select name="course" required class="premium-select">
+                        <option value="" disabled selected>Choose Course...</option>
+                        {% for course in courses %}
+                         <option value="{{ course.id }}">{{ course.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="space-y-2">
+                    {% set course_qs = [
+    {'id': 'c1', 'title': 'Content Depth', 'sub': 'Is the study material enough for exams?'},
+    {'id': 'c2', 'title': 'Future Utility', 'sub': 'Is this subject useful for your career?'},
+    {'id': 'c3', 'title': 'Assignment Quality', 'sub': 'Are practicals/assignments helpful?'},
+    {'id': 'c4', 'title': 'Syllabus Coverage', 'sub': 'Was the syllabus properly covered?'},
+    {'id': 'c5', 'title': 'Course Difficulty', 'sub': 'Was the difficulty level appropriate?'},
+    {'id': 'c6', 'title': 'Learning Outcome', 'sub': 'Did you gain knowledge and skills from this course?'},
+    {'id': 'c7', 'title': 'Reference Materials', 'sub': 'Were books and references helpful?'},
+    {'id': 'c8', 'title': 'Practical Application', 'sub': 'Does the course include real-world applications?'},
+    {'id': 'c9', 'title': 'Course Organization', 'sub': 'Was the course well structured and organized?'},
+    {'id': 'c10', 'title': 'Overall Course Rating', 'sub': 'Overall quality of the course.'}
+] %}
+                    {% for q in course_qs %}
+                    <div class="orb-row">
+                        <div>
+                            <p class="font-bold">{{ q.title }}</p>
+                            <p class="text-xs text-slate-500">{{ q.sub }}</p>
+                        </div>
+                        <div class="orb-group">
+    {% for i in range(1, 6) %}
+    <label class="orb-label">
+        <input type="radio" name="{{ q.id }}" value="{{ i }}" required>
+        <span class="orb-ui">
+            {{ i }}<span class="star-sym">★</span>
+        </span>
+    </label>
+    {% endfor %}
+</div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mt-8">
+                    <textarea name="course_feedback" class="premium-textarea" rows="3" placeholder="Syllabus suggestions..."></textarea>
+                </div>
+
+                <div class="flex justify-between mt-10">
+                    <button type="button" onclick="changeStep(1)" class="nav-btn btn-back">← Back</button>
+                    <button type="button" onclick="changeStep(3)" class="nav-btn btn-next" style="background:var(--accent-secondary); color:white;">Infrastructure →</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-container" id="sec3">
+            <div class="premium-card">
+                <span class="header-badge">Step 03: Environment</span>
+                <h2 class="text-4xl font-extrabold mb-8">Campus <span style="color:#10b981">Audit</span></h2>
+
+                <div class="space-y-2">
+                    {% set infra_qs = [
+    {'id': 'i1', 'title': 'Lab Hardware', 'sub': 'PC performance and availability.'},
+    {'id': 'i2', 'title': 'Internet/WiFi', 'sub': 'Stability and speed in CS Dept.'},
+    {'id': 'i3', 'title': 'Library Access', 'sub': 'Availability of CS reference books.'},
+    {'id': 'i4', 'title': 'Lab Software', 'sub': 'Availability of required software in lab.'},
+    {'id': 'i5', 'title': 'Classroom Environment', 'sub': 'Lighting, seating, and cleanliness.'},
+    {'id': 'i6', 'title': 'Projector/Smart Board', 'sub': 'Availability and working condition.'},
+    {'id': 'i7', 'title': 'Power Backup', 'sub': 'Electricity and backup facilities.'},
+    {'id': 'i8', 'title': 'Study Space', 'sub': 'Availability of quiet study areas.'},
+    {'id': 'i9', 'title': 'Department Facilities', 'sub': 'Overall CS department facilities.'},
+    {'id': 'i10', 'title': 'Overall Infrastructure', 'sub': 'Overall infrastructure rating of college.'}
+] %}
+                    {% for q in infra_qs %}
+                    <div class="orb-row">
+                        <div>
+                            <p class="font-bold">{{ q.title }}</p>
+                            <p class="text-xs text-slate-500">{{ q.sub }}</p>
+                        </div>
+                        <div class="orb-group">
+    {% for i in range(1, 6) %}
+    <label class="orb-label">
+        <input type="radio" name="{{ q.id }}" value="{{ i }}" required>
+        <span class="orb-ui">
+            {{ i }}<span class="star-sym">★</span>
+        </span>
+    </label>
+    {% endfor %}
+</div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mt-8">
+                    <label class="block mb-2 font-bold text-sm">Hardware/Lab Requirements:</label>
+                    <textarea name="infra_feedback" class="premium-textarea" rows="4" placeholder="Mention if you need more RAM, Python libraries, or AC maintenance..."></textarea>
+                </div>
+
+                <div class="flex justify-between mt-10">
+                    <button type="button" onclick="changeStep(2)" class="nav-btn btn-back">← Back</button>
+                    <button type="submit" class="nav-btn btn-next" style="background:#10b981; color:white;">Finalize Audit ✓</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+function validateStep(step) {
+    const currentSection = document.getElementById('sec' + step);
+    const inputs = currentSection.querySelectorAll('input[required], select[required]');
+    let isValid = true;
+
+    inputs.forEach(input => {
+        if (!input.checkValidity()) {
+            input.reportValidity(); // Shows the "Please fill this out" message
+            isValid = false;
+        }
+    });
+    return isValid;
+}
+
+function changeStep(nextStep) {
+    // Determine the current step based on which dot is active
+    const currentStep = parseInt(document.querySelector('.dot.active').id.replace('dot', ''));
+
+    // If moving forward, validate the current step first
+    if (nextStep > currentStep) {
+        if (!validateStep(currentStep)) return; 
+    }
+
+    // Hide all sections
+    document.querySelectorAll('.section-container').forEach(el => {
+        el.classList.remove('active');
+        el.style.display = 'none'; 
+    });
+    
+    // Reset dots
+    document.querySelectorAll('.dot').forEach(el => el.classList.remove('active'));
+    
+    // Show target section
+    const targetSection = document.getElementById('sec' + nextStep);
+    targetSection.style.display = 'block';
+    
+    setTimeout(() => {
+        targetSection.classList.add('active');
+        document.getElementById('dot' + nextStep).classList.add('active');
+    }, 10);
+    
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Ensure the form submits properly
+document.getElementById('mainForm').onsubmit = function(e) {
+    // Final validation check for Step 3
+    if (!validateStep(3)) {
+        e.preventDefault();
+        return false;
+    }
+    // Optional: Add a loading state to the button
+    const submitBtn = this.querySelector('button[type="submit"]');
+    submitBtn.innerHTML = "Submitting...";
+    submitBtn.style.opacity = "0.7";
+    submitBtn.disabled = true;
+};
+</script>
+
+{% endblock %}

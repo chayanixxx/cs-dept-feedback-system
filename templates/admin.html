@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% block content %}
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/dist/css/all.min.css">
+
+<div class="min-h-screen bg-slate-50 pb-12">
+    <div class="max-w-6xl mx-auto px-4 pt-10">
+        
+        <div class="mb-10">
+            <h1 class="text-4xl font-black text-indigo-900">Admin Dashboard</h1>
+            <p class="text-gray-500">Manage university professors and course curriculum</p>
+        </div>
+
+        <div class="flex space-x-4 mb-8">
+            <button onclick="switchTab('analytics-section')" id="analytics-btn" class="bg-indigo-600 text-white px-6 py-2 rounded-full font-bold shadow-lg transition-all">
+                <i class="fas fa-chart-pie mr-2"></i> Overall Analytics
+            </button>
+            <button onclick="switchTab('prof-section')" id="prof-btn" class="bg-white text-gray-600 px-6 py-2 rounded-full font-bold hover:bg-gray-100 transition-all border border-slate-200">
+                <i class="fas fa-user-tie mr-2"></i> Professors
+            </button>
+            <button onclick="switchTab('course-section')" id="course-btn" class="bg-white text-gray-600 px-6 py-2 rounded-full font-bold hover:bg-gray-100 transition-all border border-slate-200">
+                <i class="fas fa-book mr-2"></i> Courses
+            </button>
+        </div>
+
+        <div id="analytics-section" class="space-y-8">
+            
+            <div class="flex justify-end space-x-3">
+                <a href="/admin/generate_pdf_report" class="bg-indigo-600 text-white px-6 py-2 rounded-2xl font-bold hover:bg-indigo-700 transition shadow-lg text-sm">
+                    <i class="fas fa-file-pdf mr-2"></i> Generate PDF Report
+                </a>
+                <a href="/admin/download_report" class="bg-emerald-600 text-white px-6 py-2 rounded-2xl font-bold hover:bg-emerald-700 transition shadow-lg text-sm">
+                    <i class="fas fa-file-csv mr-2"></i> Export CSV
+                </a>
+            </div>
+
+            <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+                <h3 class="text-xl font-bold mb-6 text-indigo-900" style="font-size: 2rem;">Faculty Rating Comparison</h3>
+                <div class="h-[300px]">
+                    <canvas id="overallChart"></canvas>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex justify-between items-center">
+                    <div>
+                        <p class="text-slate-700 font-bold text-xs uppercase">Overall Infrastructure</p>
+                        <h2 class="text-4xl font-black text-indigo-600">{{ infra_avg }} <span class="text-sm text-slate-400">/ 5.0</span></h2>
+                    </div>
+                    <div class="text-indigo-100 text-5xl"><i class="fas fa-building"></i></div>
+                </div>
+                
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                    <p class="text-slate-400 font-bold text-xs uppercase mb-4">Course-wise Ratings</p>
+                    <div class="space-y-3">
+                        {% for cr in course_ratings %}
+                        <div class="flex justify-between text-sm font-bold">
+                            <span class="text-slate-600">{{ cr.course_code }}</span>
+                            <span class="text-indigo-600">{{ cr.avg }} ★</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-indigo-500 h-full" style="width: {{ (cr.avg|float / 5) * 100 }}%"></div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+                <h3 class="text-xl font-bold mb-6 text-indigo-900">Department Rankings</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="text-slate-400 text-sm uppercase font-black border-b border-slate-100">
+                                <th class="pb-4">Professor</th>
+                                <th class="pb-4 text-center">Avg Rating</th>
+                                <th class="pb-4 text-center">Feedback Count</th>
+                                <th class="pb-4 text-right">Sentiment (P/N/N)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-50">
+                            {% for s in stats %}
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="py-4 font-bold text-slate-800">{{ s['prof'] }}</td>
+                                <td class="py-4 text-center">
+                                    <span class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-lg font-black">{{ s['avg_rating'] }} ★</span>
+                                </td>
+                                <td class="py-4 text-center text-slate-500">{{ s['total_feedback'] }}</td>
+                                <td class="py-4 text-right font-mono text-sm">
+                                    <span class="text-green-600">{{ s['pos'] }}</span> / 
+                                    <span class="text-amber-500">{{ s['neu'] }}</span> / 
+                                    <span class="text-red-500">{{ s['neg'] }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="prof-section" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-1">
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+                    <h3 class="text-xl font-bold mb-6 text-indigo-900">Add New Professor</h3>
+                    <form action="/admin/add_prof" method="POST" class="space-y-4">
+                        <input type="text" name="name" placeholder="Professor Name" required class="w-full p-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" name="dept" placeholder="Department (e.g. CS)" required class="w-full p-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-indigo-500">
+                        <input type="email" name="email" placeholder="Email Address" required class="w-full p-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-indigo-500">
+                        <button class="w-full bg-indigo-600 text-white py-4 rounded-2xl font-bold hover:bg-indigo-700 transition">
+                            <i class="fas fa-plus mr-2"></i> Add Professor
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="lg:col-span-2">
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+                    <h3 class="text-xl font-bold mb-6 text-indigo-900">Current Professors</h3>
+                    <div class="space-y-4">
+                        {% for prof in profs %}
+                        <div class="flex items-center justify-between p-5 bg-slate-50 rounded-2xl border border-transparent hover:border-red-200 transition">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center font-black mr-4 text-xl">
+                                    {{ prof.name[0] }}
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800">{{ prof.name }}</h4>
+                                    <p class="text-xs text-slate-400 font-bold uppercase">{{ prof.dept }} • {{ prof.email }}</p>
+                                </div>
+                            </div>
+                            <a href="/admin/delete_prof/{{ prof.id }}" 
+                               onclick="return confirm('Delete Professor {{ prof.name }}?')" 
+                               class="text-slate-300 hover:text-red-500 transition-all p-2">
+                                <i class="fas fa-trash-alt"></i>
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="course-section" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-1">
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+                    <h3 class="text-xl font-bold mb-6 text-indigo-900">Add New Course</h3>
+                    <form action="/admin/add_course" method="POST" class="space-y-4">
+                        <input type="text" name="name" placeholder="Course Name" required class="w-full p-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" name="code" placeholder="Course Code" required class="w-full p-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-indigo-500">
+                        <input type="number" name="credits" placeholder="Credits" required class="w-full p-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-indigo-500">
+                        <select name="sem" required class="w-full p-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-indigo-500">
+                            <option value="" disabled selected>Select Semester</option>
+                            <option value="1">Semester 1</option>
+                            <option value="2">Semester 2</option>
+                            <option value="3">Semester 3</option>
+                            <option value="4">Semester 4</option>
+                            <option value="5">Semester 5</option>
+                            <option value="6">Semester 6</option>
+                            <option value="7">Masters Semester 1</option>
+                            <option value="8">Masters Semester 2</option>
+                            <option value="9">Masters Semester 3</option>
+                            <option value="10">Masters Semester 4</option>
+                        </select>
+                        <button class="w-full bg-indigo-600 text-white py-4 rounded-2xl font-bold hover:bg-indigo-700 transition">
+                            <i class="fas fa-plus mr-2"></i> Add Course
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="lg:col-span-2">
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+                    <h3 class="text-xl font-bold mb-6 text-indigo-900">Current Courses</h3>
+                    <div class="space-y-4">
+                        {% for course in courses %}
+                        <div class="flex items-center justify-between p-5 bg-slate-50 rounded-2xl border border-transparent hover:border-red-200 transition">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center font-black mr-4 text-xl">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800">{{ course.name }}</h4>
+                                    <p class="text-xs text-slate-400 font-bold uppercase">{{ course.code }} • Sem {{ course.sem }}</p>
+                                </div>
+                            </div>
+                            <a href="/admin/delete_course/{{ course.id }}" 
+                               onclick="return confirm('Delete course: {{ course.name }}?')" 
+                               class="text-slate-300 hover:text-red-500 transition-all p-2">
+                                <i class="fas fa-trash-alt"></i>
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    function switchTab(tabId) {
+        const sections = ['analytics-section', 'prof-section', 'course-section'];
+        const btns = ['analytics-btn', 'prof-btn', 'course-btn'];
+
+        sections.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        });
+        
+        const target = document.getElementById(tabId);
+        if (target) target.classList.remove('hidden');
+
+        btns.forEach(id => {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            if (id === tabId.split('-')[0] + '-btn') {
+                btn.className = "bg-indigo-600 text-white px-6 py-2 rounded-full font-bold shadow-lg transition-all";
+            } else {
+                btn.className = "bg-white text-gray-600 px-6 py-2 rounded-full font-bold hover:bg-gray-100 transition-all border border-slate-200";
+            }
+        });
+    }
+
+    // Chart logic initialization
+    const ctx = document.getElementById('overallChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: {{ chart_names|safe }},
+            datasets: [{
+                label: 'Professor Rating',
+                data: {{ chart_ratings|safe }},
+                backgroundColor: '#4f46e5',
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, max: 5 } }
+        }
+    });
+</script>
+{% endblock %}

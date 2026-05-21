@@ -1,0 +1,41 @@
+<head>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<div class="auth-wrapper">
+    <div class="student-login-card">
+        <span>Student Portal</span>
+        <h2>Student Login</h2>
+        <p>Access your semester feedback portal</p>
+        
+        <form action="{{ url_for('access_feedback') }}" method="POST">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="name" placeholder="Your name as per records" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Roll Number</label>
+                <input type="text" name="roll" placeholder="e.g. 1238" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Current Semester</label>
+                <select name="semester" required>
+                    <option value="" disabled selected>Select Semester</option>
+                    <option value="1">Semester 1</option>
+                    <option value="2">Semester 2</option>
+                    <option value="3">Semester 3</option>
+                    <option value="4">Semester 4</option>
+                    <option value="5">Semester 5</option>
+                    <option value="6">Semester 6</option>
+                    <option value="7">masters Semester 1</option>
+                    <option value="8">masters Semester 2</option>
+                    <option value="9">masters Semester 3</option>
+                    <option value="10">masters Semester 4</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn-submit">Access Feedback Form</button>
+        </form>
+    </div>
+</div>

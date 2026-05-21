@@ -1,0 +1,356 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --accent: #2563EB;
+        --bg-royal: #0F172A;
+        --glass: rgba(255, 255, 255, 0.03);
+        --text-main: #FFFFFF;
+        --text-dim: #94A3B8;
+    }
+
+    body {
+        background-color: #F8FAFC;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        margin: 0;
+    }
+
+    .login-viewport {
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .login-card {
+        background: #f8f8f8;
+        width: 100%;
+        max-width: 440px;
+        padding: 48px;
+        border-radius: 40px;
+        box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.08);
+        border: 1px solid #E2E8F0;
+        text-align: center;
+        animation: fadeIn 0.8s ease-out;
+        
+    }
+
+    /* --- FIXED FLASH MESSAGES --- */
+    .flash-container {
+        margin-bottom: 24px;
+        text-align: left;
+    }
+
+    .flash-msg {
+        padding: 16px 20px;
+        border-radius: 16px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        line-height: 1.4;
+        border: 1px solid transparent;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    /* Red Error Box: Dark Red text on Light Red bg */
+    .msg-danger, .msg-error { 
+        background: #FEF2F2; 
+        color: #991B1B; 
+        border-color: #FEE2E2; 
+    }
+
+    /* Blue Info Box: Dark Blue text on Light Blue bg */
+    .msg-info, .msg-primary { 
+        background: #EFF6FF; 
+        color: #1E40AF; 
+        border-color: #DBEAFE; 
+    }
+
+    /* Success Box */
+    .msg-success { 
+        background: #F0FDF4; 
+        color: #166534; 
+        border-color: #DCFCE7; 
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 6px 14px;
+        background: #EFF6FF;
+        color: var(--accent);
+        font-weight: 800;
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-radius: 100px;
+        margin-bottom: 24px;
+    }
+
+    h1 {
+        font-size: 3rem;
+        font-weight: 800;
+        color: #0F172A;
+        letter-spacing: -0.04em;
+        margin-bottom: 12px;
+    }
+
+    .subtitle {
+        color: #64748B;
+        font-size: 0.95rem;
+        margin-bottom: 40px;
+        line-height: 1.6;
+    }
+
+    .input-group {
+        text-align: left;
+        margin-bottom: 24px;
+    }
+
+    .label {
+        font-weight: 700;
+        font-size: 0.75rem;
+        color: #1E293B;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+        display: block;
+        padding-left: 4px;  
+    }
+
+    /* 1. The main input - This forces the text to STAY black always */
+.premium-input {
+    width: 100%;
+    padding: 18px 24px;
+    background: #f0f2f5;
+    border: 2px solid #e2e8f0; /* Added a light border so you can see the box clearly */
+    border-radius: 16px;
+    font-family: inherit;
+    font-size: 1.2rem;
+    
+    /* THE EXACT FIX: */
+    color: #0F172A !important;  /* Dark Navy/Black text */
+    font-weight: 700 !important; /* Bold for visibility */
+    opacity: 1 !important;       /* No transparency */
+    
+    transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+    box-sizing: border-box;
+}
+
+/* 2. The Focus state - Only changes the border/background, NOT the text color */
+.premium-input:focus {
+    background: #FFFFFF;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+}
+
+/* 3. The Autofill fix - Prevents Chrome from making text white when it "saves" your email */
+.premium-input:-webkit-autofill,
+.premium-input:-webkit-autofill:hover, 
+.premium-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #0F172A !important; 
+    -webkit-box-shadow: 0 0 0px 1000px #f0f2f5 inset !important;
+    transition: background-color 5000s ease-in-out 0s;
+}/* 1. The main input - This forces the text to STAY black always */
+.premium-input {
+    width: 100%;
+    padding: 18px 24px;
+    background: #f0f2f5;
+    border: 2px solid #e2e8f0; /* Added a light border so you can see the box clearly */
+    border-radius: 16px;
+    font-family: inherit;
+    font-size: 1.2rem;
+    
+    /* THE EXACT FIX: */
+    color: #0F172A !important;  /* Dark Navy/Black text */
+    font-weight: 700 !important; /* Bold for visibility */
+    opacity: 1 !important;       /* No transparency */
+    
+    transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+    box-sizing: border-box;
+}
+
+/* 2. The Focus state - Only changes the border/background, NOT the text color */
+.premium-input:focus {
+    background: #FFFFFF;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+}
+
+/* 3. The Autofill fix - Prevents Chrome from making text white when it "saves" your email */
+.premium-input:-webkit-autofill,
+.premium-input:-webkit-autofill:hover, 
+.premium-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #0F172A !important; 
+    -webkit-box-shadow: 0 0 0px 1000px #f0f2f5 inset !important;
+    transition: background-color 5000s ease-in-out 0s;
+}/* 1. The main input - This forces the text to STAY black always */
+.premium-input {
+    width: 100%;
+    padding: 18px 24px;
+    background: #f0f2f5;
+    border: 2px solid #e2e8f0; /* Added a light border so you can see the box clearly */
+    border-radius: 16px;
+    font-family: inherit;
+    font-size: 1.2rem;
+    
+    /* THE EXACT FIX: */
+    color: #0F172A !important;  /* Dark Navy/Black text */
+    font-weight: 700 !important; /* Bold for visibility */
+    opacity: 1 !important;       /* No transparency */
+    
+    transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+    box-sizing: border-box;
+}
+
+/* 2. The Focus state - Only changes the border/background, NOT the text color */
+.premium-input:focus {
+    background: #FFFFFF;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+}
+
+/* 3. The Autofill fix - Prevents Chrome from making text white when it "saves" your email */
+.premium-input:-webkit-autofill,
+.premium-input:-webkit-autofill:hover, 
+.premium-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #0F172A !important; 
+    -webkit-box-shadow: 0 0 0px 1000px #f0f2f5 inset !important;
+    transition: background-color 5000s ease-in-out 0s;
+}/* 1. The main input - This forces the text to STAY black always */
+.premium-input {
+    width: 100%;
+    padding: 18px 24px;
+    background: #f0f2f5;
+    border: 2px solid #e2e8f0; /* Added a light border so you can see the box clearly */
+    border-radius: 16px;
+    font-family: inherit;
+    font-size: 1.2rem;
+    
+    /* THE EXACT FIX: */
+    color: #0F172A !important;  /* Dark Navy/Black text */
+    font-weight: 700 !important; /* Bold for visibility */
+    opacity: 1 !important;       /* No transparency */
+    
+    transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+    box-sizing: border-box;
+}
+
+/* 2. The Focus state - Only changes the border/background, NOT the text color */
+.premium-input:focus {
+    background: #FFFFFF;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+}
+
+/* 3. The Autofill fix - Prevents Chrome from making text white when it "saves" your email */
+.premium-input:-webkit-autofill,
+.premium-input:-webkit-autofill:hover, 
+.premium-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #0F172A !important; 
+    -webkit-box-shadow: 0 0 0px 1000px #f0f2f5 inset !important;
+    transition: background-color 5000s ease-in-out 0s;
+}/* 1. The main input - This forces the text to STAY black always */
+.premium-input {
+    width: 100%;
+    padding: 18px 24px;
+    background: #f0f2f5;
+    border: 2px solid #e2e8f0; /* Added a light border so you can see the box clearly */
+    border-radius: 16px;
+    font-family: inherit;
+    font-size: 1.2rem;
+    
+    /* THE EXACT FIX: */
+    color: #0F172A !important;  /* Dark Navy/Black text */
+    font-weight: 700 !important; /* Bold for visibility */
+    opacity: 1 !important;       /* No transparency */
+    
+    transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+    box-sizing: border-box;
+}
+
+/* 2. The Focus state - Only changes the border/background, NOT the text color */
+.premium-input:focus {
+    background: #FFFFFF;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+}
+
+/* 3. The Autofill fix - Prevents Chrome from making text white when it "saves" your email */
+.premium-input:-webkit-autofill,
+.premium-input:-webkit-autofill:hover, 
+.premium-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #0F172A !important; 
+    -webkit-box-shadow: 0 0 0px 1000px #f0f2f5 inset !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+    .btn-send-otp {
+        width: 100%;
+        background: #0F172A;
+        color: #FFFFFF;
+        padding: 18px;
+        border-radius: 16px;
+        font-weight: 700;
+        font-size: 1rem;
+        border: none;
+        cursor: pointer;
+        transition: 0.3s;
+        margin-top: 8px;
+    }
+
+    .btn-send-otp:hover {
+        background: var(--accent);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.4);
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="login-viewport">
+    <div class="login-card">
+        <span class="badge">Faculty Portal</span>
+        <h1>Welcome Back.</h1>
+        <p class="subtitle">Enter your registered university email to receive a secure login code.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-container">
+              {% for category, message in messages %}
+                <div class="flash-msg msg-{{ category }}">
+                   <i class="fas {{ 'fa-exclamation-circle' if category == 'danger' else 'fa-info-circle' }}"></i>
+                   {{ message }}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('login') }}" method="POST">
+            <div class="input-group">
+                <label class="label">University Email</label>
+                <input type="email" name="email" class="premium-input" placeholder="name@sibsagaruniversity.ac.in" required>
+            </div>
+
+            <button type="submit" class="btn-send-otp">Send Verification Code</button>
+        </form>
+
+        <div style="margin-top: 32px;">
+            <a href="{{ url_for('home') }}" style="color: #64748B; font-size: 0.85rem; text-decoration: none; font-weight: 600;">← Back to Home</a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

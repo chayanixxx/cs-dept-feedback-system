@@ -1,0 +1,689 @@
+/* --- Root Variables & Theme --- */
+:root {
+    --primary: #7c3aed;
+    --primary-light: #f5f3ff;
+    --primary-dark: #6d28d9;
+    --text-main: #111827;
+    --text-gray: #6b7280;
+    --white: #ffffff;
+    --bg-body: #fdfbff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+/* --- Background Blur Circles --- */
+.bg-blur-circle-1, .bg-blur-circle-2 {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    filter: blur(120px);
+    z-index: -10;
+    opacity: 0.15;
+}
+.bg-blur-circle-1 { background: var(--primary); top: -200px; right: -150px; }
+.bg-blur-circle-2 { background: #6366f1; bottom: -200px; left: -150px; }
+
+/* --- Floating Island Glassmorphism Header --- */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    
+    /* Shape & Position */
+    margin: 20px auto;        /* Adds space from the top and sides */
+    width: 92%;               /* Doesn't touch the edges */
+    padding: 0.8rem 3rem;
+    border-radius: 24px;      /* Rounded corners like a pill */
+    
+    /* Floating Effect */
+    position: sticky;
+    top: 20px;
+    z-index: 2000;
+    
+    /* Glassmorphism Core */
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    
+    /* Multi-layered Border & Shadow for Depth */
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 
+        0 4px 6px rgba(0, 0, 0, 0.02),
+        0 20px 40px rgba(124, 58, 237, 0.08); /* Subtle purple glow */
+    
+    transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+/* Shrink effect when scrolling */
+.navbar.scrolled {
+    width: 80%;
+    padding: 0.5rem 2.5rem;
+    background: rgba(255, 255, 255, 0.85);
+}
+
+
+
+/* --- Animated Nav Links --- */
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+}
+
+.nav-btn {
+    position: relative;
+    text-decoration: none;
+    color: var(--text-gray);
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+/* Unique Underline Animation */
+.nav-btn::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 3px;
+    bottom: -5px;
+    left: 0;
+    background: linear-gradient(to right, #7c3aed, #6366f1);
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+.nav-btn:hover::after {
+    width: 100%;
+}
+
+.nav-btn:hover {
+    color: var(--text-main);
+}
+
+.logo-stack { display: flex; align-items: center; gap: 20px; }
+.clg-header-logo { height: 80px; width: auto; }
+.brand-name { 
+    font-size: 1.2rem; 
+    font-weight: 900; 
+    letter-spacing: -0.8px;
+    font-family: 'Georgia', Times, serif; 
+    color: #0f172a;
+    text-transform: uppercase;
+}
+.purple-text { color: var(--primary); }
+.brand-sub { font-size: 1rem; color: var(--text-gray); font-weight: 600; display: block; }
+
+.nav-links { display: flex; align-items: center; gap: 2rem; }
+.nav-btn { text-decoration: none; color: var(--text-gray); font-weight: 700; font-size: 0.9rem; transition: 0.3s; }
+.nav-btn:hover { color: var(--primary); }
+
+.login-btn-gradient {
+    background: linear-gradient(135deg, var(--primary), #6366f1);
+    color: white;
+    padding: 0.75rem 1.6rem;
+    border-radius: 14px;
+    text-decoration: none;
+    font-weight: 700;
+    box-shadow: 0 10px 20px rgba(124, 58, 237, 0.2);
+}
+
+/* --- Hero Section --- */
+.hero-section {
+    display: flex;
+    align-items: center;
+    padding: 5rem 8%;
+    gap: 4rem;
+}
+
+.hero-content { flex: 1.2; }
+.dept-badge {
+    display: inline-flex;
+    align-items: center;
+    background: var(--primary-light);
+    color: var(--primary);
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 1rem;
+    font-weight: 800;
+    margin-bottom: 1.5rem;
+}
+
+.hero-title { font-size: 4.5rem; font-weight: 800; line-height: 1.1; margin-bottom: 1.5rem; }
+.hero-subtitle { color: var(--text-gray); font-size: 1.15rem; margin-bottom: 2.5rem; max-width: 550px; }
+
+.btn-primary { 
+    background: var(--primary); 
+    color: white; 
+    padding: 1.1rem 2.2rem; 
+    border-radius: 16px; 
+    text-decoration: none; 
+    font-weight: 700; 
+    display: inline-flex; 
+    align-items: center; 
+    gap: 12px; 
+}
+
+.hero-img {
+    width: 55%; /* Slightly larger to balance the right side */
+    border-radius: 50px;
+    border: 12px solid white;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.15);
+    
+    /* MOVEMENT TO THE RIGHT */
+    margin-left: auto; /* Pushes the image to the right of its container */
+    display: block;    /* Ensures margin-left: auto works */
+    
+    /* 3D & ANIMATION */
+    transform: rotate(3deg) perspective(1000px); /* Adding depth */
+    animation: float-3d 6s ease-in-out infinite;
+    transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* 3D Hover Effect */
+.hero-img:hover {
+    transform: rotate(0deg) scale(1.05) translateY(-10px);
+    box-shadow: 0 50px 100px rgba(124, 58, 237, 0.2);
+}
+
+/* Smooth Floating Animation */
+@keyframes float-3d {
+    0% { transform: rotate(3deg) translateY(0px); }
+    50% { transform: rotate(1deg) translateY(-20px); }
+    100% { transform: rotate(3deg) translateY(0px); }
+}
+
+/* --- Stats Cards --- */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    padding: 0 8% 6rem;
+}
+
+.stat-card {
+    background: white;
+    padding: 2.5rem;
+    border-radius: 30px;
+    text-align: center;
+    border: 1px solid #e7eff7;
+}
+.stat-card h3 { font-size: 2.8rem; color: var(--primary); font-weight: 800; margin-bottom: 5px; }
+.stat-card p { font-size: 0.85rem; font-weight: 700; color: var(--text-gray); text-transform: uppercase; }
+
+/* --- Why Choose Us (Feature Grid) --- */
+.features-section { padding: 4rem 8%; }
+.features-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+}
+
+.feature-item {
+    background: white;
+    border-radius: 40px;
+    padding: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    border: 1px solid #f3f4f6;
+    transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.feature-item:hover { transform: translateY(-12px); box-shadow: 0 20px 40px rgba(0,0,0,0.05); }
+
+.feature-img-box img { 
+    width: 140px; 
+    height: 140px; 
+    border-radius: 25px; 
+    object-fit: cover; 
+}
+
+/* --- Footer & Overlap Magic --- */
+.modern-footer { 
+    background: #0f172a; 
+    color: white; 
+    padding: 14rem 8% 4rem; 
+    margin-top: 12rem; 
+}
+
+.footer-cta {
+    background: var(--primary);
+    border-radius: 45px;
+    padding: 5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: -22rem; /* Pulls box up into the content area */
+    margin-bottom: 6rem;
+    position: relative;
+    z-index: 10;
+    box-shadow: 0 30px 60px rgba(124, 58, 237, 0.3);
+}
+
+.cta-left h2 { font-size: 3.8rem; font-weight: 800; line-height: 1; }
+.circle-btn {
+    width: 90px;
+    height: 90px;
+    background: white;
+    color: var(--primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 2.5rem;
+}
+
+.footer-main { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 4rem; }
+.footer-col h4 { margin-bottom: 1.5rem; font-size: 0.9rem; letter-spacing: 1.5px; opacity: 0.6; }
+.footer-col a { display: block; color: #94a3b8; text-decoration: none; margin-bottom: 1rem; transition: 0.3s; }
+.footer-col a:hover { color: white; transform: translateX(5px); }
+
+
+
+
+
+/* --- 1. Modern Variables & Animations --- */
+:root {
+    --primary: #7c3aed;
+    --glass: rgba(255, 255, 255, 0.75);
+    --glass-border: rgba(255, 255, 255, 0.3);
+}
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-15px); }
+    100% { transform: translateY(0px); }
+}
+
+/* --- 2. Glassmorphic Header --- */
+.glass-nav {
+    background: var(--glass) !important;
+    backdrop-filter: blur(15px) saturate(180%);
+    -webkit-backdrop-filter: blur(15px) saturate(180%);
+    border-bottom: 1px solid var(--glass-border);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+/* --- 3. 3D Photo Gallery Animation --- */
+.gallery-grid, .dept-photo-container {
+    perspective: 1000px; /* Essential for 3D effect */
+}
+
+.gallery-grid img, .dept-img {
+    width: 100%;
+    height: 300px;
+    object-fit: cover;
+    border-radius: 24px;
+    transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+
+
+/* --- 4. Section Design Upgrades --- */
+.hero-img {
+    animation: float 6s ease-in-out infinite; /* Makes hero image float */
+    border: 15px solid white;
+}
+
+.feature-item {
+    background: white;
+    border: 1px solid #f1f5f9;
+    transition: all 0.4s ease;
+}
+
+.feature-item:hover {
+    background: linear-gradient(145deg, #ffffff, #f5f3ff);
+    transform: translateY(-15px) scale(1.02);
+    border-color: var(--primary);
+}
+
+/* --- 5. Interactive Buttons --- */
+.login-btn-gradient {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.login-btn-gradient:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 30px rgba(124, 58, 237, 0.4);
+}
+/* --- 6. Campus Life Layout (High-End Grid) --- */
+.campus-life {
+    padding: 80px 8%;
+    text-align: center;
+}
+
+.section-title {
+    font-size: 3rem;
+    font-weight: 800;
+    margin-bottom: 50px;
+    background: linear-gradient(to right, #7c3aed, #6366f1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /* 4 Columns like your image */
+    gap: 20px;
+    perspective: 1500px; /* Stronger 3D depth */
+}
+
+.gallery-grid img {
+    width: 100%;
+    height: 280px; /* Fixed height for consistency */
+    object-fit: cover;
+    border-radius: 28px;
+    background: #fff;
+    padding: 5px; /* Creates a small white border effect */
+    transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+}
+
+/* --- The 3D Hover Move (Enhanced) --- */
+.gallery-grid img:hover {
+    /* Rotates slightly differently based on your hover */
+    transform: rotateX(5deg) rotateY(-10deg) rotateZ(1deg) scale(1.08) translateY(-15px);
+    box-shadow: 25px 25px 60px rgba(124, 58, 237, 0.25);
+    z-index: 10;
+    filter: brightness(1.1) contrast(1.05);
+}
+
+/* Extra: Make the first and last images look slightly staggered */
+.gallery-grid img:nth-child(even) {
+    margin-top: 30px;
+}
+
+.gallery-grid img:nth-child(odd) {
+    margin-bottom: 30px;
+}
+
+
+.logo-text {
+    line-height: 1.1;
+}
+
+.brand-name {
+    font-size: 1.3rem;
+    letter-spacing: -0.8px; /* Tight tracking for modern look */
+    text-transform: uppercase;
+}
+
+.brand-sub {
+    letter-spacing: 1px;
+    opacity: 0.7;
+    font-weight: 700;
+}
+
+/* hover movment dei
+/* --- Global Hover Scaling Logic --- */
+
+/* 1. Interactive Blocks (Cards & Sections) */
+.stat-card, 
+.feature-item, 
+.gallery-grid img, 
+.dept-img,
+.footer-cta {
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); /* Bouncy "Pop" effect */
+    cursor: pointer;
+}
+
+.stat-card:hover {
+    /* Stronger 3D tilt + Higher lift */
+    transform: perspective(1000px) rotateX(12deg) rotateY(-8deg) translateY(-15px) scale(1.05);
+    
+    /* Layered shadow: Darker base + Wide purple glow */
+    box-shadow: 
+        -15px 25px 40px rgba(0, 0, 0, 0.12), 
+        0 35px 70px rgba(124, 58, 237, 0.25);
+    
+    border-color: var(--primary); /* Highlight the leading edge */
+}
+.feature-item:hover, 
+.gallery-grid img:hover,
+.dept-img:hover {
+    transform: scale(2.05) translateY(-20px); /* Zooms out and lifts up */
+    box-shadow: 0 30px 60px rgba(91, 5, 157, 0.15); /* Soft purple glow */
+    z-index: 10; /* Ensures it stays on top of neighbors */
+}
+
+/* 2. Buttons & Clickables */
+.btn-primary, 
+.btn-secondary, 
+.login-btn-gradient, 
+.circle-btn,
+.theme-switch-wrapper {
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.btn-primary:hover, 
+.btn-secondary:hover, 
+.login-btn-gradient:hover, 
+.circle-btn:hover {
+    transform: scale(1.1) translateY(-3px); /* Stronger zoom for buttons */
+    filter: brightness(1.1);
+}
+
+/* 3. Navigation Links */
+.nav-links a {
+    display: inline-block; /* Required for transform to work */
+    transition: transform 0.3s ease;
+}
+
+.nav-links a:hover {
+    transform: scale(1.1);
+    color: var(--primary);
+}
+.hero-image-wrapper, 
+.gallery-grid, 
+.features-container {
+    perspective: 1200px; /* Gives the zoom a 3D depth */
+}
+
+/* Special Case: Hero Image */
+.hero-img:hover {
+    /* Combines your existing rotation with the new zoom */
+    transform: rotate(0deg) scale(1.08) translateY(-15px) !important;
+}
+
+/* --- Feature Grid Layout --- */
+.features-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 30px;
+    padding: 0 8%;
+}
+
+/* --- THE BLOCK (Card) --- */
+.feature-item {
+    background: #ffffff;
+    border-radius: 40px; /* Precise rounding from your image */
+    overflow: hidden;    /* Clips image to rounded corners */
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+    cursor: pointer;
+    
+    /* THE MOVEMENT: Ultra-smooth Zoom Out */
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), 
+                box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* --- THE HOVER ZOOM-OUT --- */
+.feature-item:hover {
+    transform: scale(0.97); /* Shrinks slightly inward on hover */
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+}
+
+/* --- Card Parts --- */
+.card-image-wrapper {
+    width: 100%;
+    height: 240px;
+}
+
+.card-image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.card-content {
+    padding: 35px;
+}
+
+.icon-box-small {
+    background: #7c3aed; /* Your brand purple */
+    color: white;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+/* Text Styling to match image exactly */
+.card-content h3 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: #111827;
+}
+
+.card-content p {
+    color: #6b7280;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+/* Container to center the card on the page */
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f8fafc;
+    font-family: 'Inter', sans-serif;
+}
+
+/* The Login Card - Updated */
+.student-login-card {
+    background: #ffffff;
+    padding: 3.5rem; /* Increased padding for more internal space */
+    border-radius: 40px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.05);
+    width: 100%;
+    
+    /* Increased max-width to make the box "a lil big" */
+    max-width: 550px; 
+    
+    text-align: left;
+    border: 1px solid rgba(0, 0, 0, 0.02);
+    
+    /* Ensuring text is visible and clear */
+    font-size: 1.1rem; 
+    line-height: 1.6;
+    color: #333; /* Darker gray for better contrast/visibility */
+    
+    /* Smooth Zoom-Out Transition */
+    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Optional: Make the inputs inside larger too if they feel small */
+.student-login-card input {
+    padding: 2rem;
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    width: 100%;
+}
+.student-login-card:hover {
+    transform: scale(0.98); /* Subtle zoom-out effect */
+}
+
+/* Typography */
+.student-login-card span {
+    color: #64748b;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.student-login-card h2 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: #1e293b;
+    margin: 0.5rem 0;
+}
+
+.student-login-card p {
+    color: #94a3b8;
+    margin-bottom: 2rem;
+}
+
+/* Form Styling */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: #334155;
+}
+
+.form-group input, 
+.form-group select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #f1f5f9;
+    border-radius: 12px;
+    background: #f8fafc;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #7c3aed;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.1);
+}
+
+/* Submit Button */
+.btn-submit {
+    width: 100%;
+    background: #7c3aed;
+    color: white;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 1rem;
+}
+
+.btn-submit:hover {
+    background: #6d28d9;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(124, 58, 237, 0.3);
+}
